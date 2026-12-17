@@ -1,6 +1,4 @@
-// Vercel Serverless Function — Sales Website Self-Booking (dalil-alsyana.online)
-// Saves booking to Supabase `appointments` table & sends automatic WhatsApp alerts
-// to Owner (Arabic) and Technician(s) (English) via Meta WhatsApp Cloud API.
+const POS_WA_RELAY_URL = process.env.POS_WA_RELAY_URL || 'https://daleel-pos.vercel.app/api/send-whatsapp';
 
 function normalizeSaudiPhone(raw) {
   let p = String(raw || '').replace(/\D/g, '');
@@ -19,29 +17,27 @@ function localSaudiPhone(raw) {
 function parsePhoneList(val) {
   if (!val) return [];
   if (Array.isArray(val)) return val.map(normalizeSaudiPhone).filter(Boolean);
-  return String(val)
-    .split(/[,;\s]+/)
-    .map(normalizeSaudiPhone)
-    .filter(Boolean);
+  return String(val).split(/[,;\s]+/).map(normalizeSaudiPhone).filter(Boolean);
 }
 
-async function sendWaText(token, phoneNumberId, toPhone, bodyText) {
+async function sendWaText(toPhone, bodyText, waToken, phoneNumberId) {
   try {
-    const res = await fetch(`https://graph.facebook.com/v22.0/${phoneNumberId}/messages`, {
+    if (waToken && phoneNumberId) {
+      const res = await fetch(`https://graph.facebook.com/v22.0/${phoneNumberId}/messages`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${waToken}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messaging_product: 'whatsapp', to: toPhone, type: 'text', text: { body: bodyText } })
+      });
+      const data = await res.json().catch(() => ({}));
+      return { ok: res.ok, mode: 'direct_meta', data };
+    }
+    const relayRes = await fetch(POS_WA_RELAY_URL, {
       method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        messaging_product: 'whatsapp',
-        to: toPhone,
-        type: 'text',
-        text: { body: bodyText }
-      })
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ customerPhone: toPhone, directText: bodyText })
     });
-    const data = await res.json().catch(() => ({}));
-    return { ok: res.ok, status: res.status, data };
+    const relayData = await relayRes.json().catch(() => ({}));
+    return { ok: relayRes.ok && relayData?.ok !== false, mode: 'pos_relay', data: relayData };
   } catch (err) {
     return { ok: false, error: String(err?.message || err) };
   }
@@ -49,12 +45,8 @@ async function sendWaText(token, phoneNumberId, toPhone, bodyText) {
 
 export default async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  if (req.method === 'OPTIONS') {
-    return res.status(200).json({ ok: true });
-  }
-  if (req.method !== 'POST') {
-    return res.status(405).json({ ok: false, error: 'Method not allowed' });
-  }
+  if (req.method === 'OPTIONS') return res.status(200).json({ ok: true });
+  if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Method not allowed' });
 
   try {
     const body = req.body || {};
@@ -65,24 +57,16 @@ export default async function handler(req, res) {
     const district = String(body.district || '').trim().slice(0, 80);
     const service = String(body.service || '').trim().slice(0, 120);
     const aptDate = String(body.aptDate || '').trim().slice(0, 20);
-    const aptTime = String(body.aptTime || '').trim().slice(0, 60);
+    const aptTime = String(body.aptTime || 'حسب التنسيق').trim().slice(0, 60);
     const notes = String(body.note || '').trim().slice(0, 400);
 
     if (!name || !phoneNorm || !service || !aptDate) {
-      return res.status(400).json({
-        ok: false,
-        error: 'يرجى تعبئة الاسم ورقم الجوال ونوع الخدمة والتاريخ.'
-      });
+      return res.status(400).json({ ok: false, error: 'يرجى تعبئة الاسم ورقم الجوال ونوع الخدمة والتاريخ.' });
     }
 
     const bookingId = 'WEB-' + Date.now().toString(36).toUpperCase().slice(-6);
     const locationText = district ? `${city} - ${district}` : city;
-    const fullNoteAr = [
-      `العميل: ${name}`,
-      `الموقع: ${locationText}`,
-      notes ? `ملاحظات: ${notes}` : '',
-      `المصدر: موقع المبيعات (${bookingId})`
-    ].filter(Boolean).join(' | ');
+    const fullNoteAr = [`العميل: ${name}`, `الموقع: ${locationText}`, notes ? `ملاحظات: ${notes}` : '', `المصدر: موقع المبيعات (${bookingId})`].filter(Boolean).join(' | ');
 
     const sbUrl = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
     const sbKey = process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_KEY || '';
@@ -93,41 +77,20 @@ export default async function handler(req, res) {
     let ownerPhones = parsePhoneList(process.env.OWNER_PHONES || process.env.OWNER_PHONE);
     let techPhones = parsePhoneList(process.env.TECH_PHONES || process.env.TECH_PHONE);
 
-    // 1) Read owner/tech phones from Supabase shop_config & save booking to appointments
     if (sbUrl && sbKey) {
-      const sbHeaders = {
-        apikey: sbKey,
-        Authorization: `Bearer ${sbKey}`,
-        'Content-Type': 'application/json'
-      };
-
-      // Save into appointments (same table used by POS app)
+      const sbHeaders = { apikey: sbKey, Authorization: `Bearer ${sbKey}`, 'Content-Type': 'application/json' };
       try {
         const insRes = await fetch(`${sbUrl}/rest/v1/appointments`, {
           method: 'POST',
           headers: { ...sbHeaders, Prefer: 'return=minimal' },
-          body: JSON.stringify({
-            id: bookingId,
-            phone: phoneLocal,
-            apt_date: aptDate,
-            apt_time: aptTime || 'غير محدد',
-            service,
-            note: fullNoteAr,
-            status: 'pending',
-            tech_name: ''
-          })
+          body: JSON.stringify({ id: bookingId, phone: phoneLocal, apt_date: aptDate, apt_time: aptTime, service, note: fullNoteAr, status: 'pending', tech_name: '' })
         });
         saved = insRes.ok;
-      } catch (sbErr) {
-        console.error('Supabase insert failed:', sbErr);
-      }
+      } catch (sbErr) { console.error('Supabase insert failed:', sbErr); }
 
-      // Fetch owner/tech numbers from shop_config if not explicitly overridden by env
       if (ownerPhones.length === 0 || techPhones.length === 0) {
         try {
-          const cfgRes = await fetch(`${sbUrl}/rest/v1/shop_config?id=eq.main&select=settings,technicians`, {
-            headers: sbHeaders
-          });
+          const cfgRes = await fetch(`${sbUrl}/rest/v1/shop_config?id=eq.main&select=settings,technicians`, { headers: sbHeaders });
           if (cfgRes.ok) {
             const rows = await cfgRes.json();
             const row = Array.isArray(rows) ? rows[0] : null;
@@ -135,83 +98,32 @@ export default async function handler(req, res) {
               if (ownerPhones.length === 0) {
                 const s = row.settings || {};
                 const fromCfg = parsePhoneList(s.ownerPhones);
-                if (fromCfg.length > 0) ownerPhones = fromCfg;
-                else if (s.ownerAlertPhone) ownerPhones = parsePhoneList(s.ownerAlertPhone);
+                ownerPhones = fromCfg.length > 0 ? fromCfg : parsePhoneList(s.ownerAlertPhone);
               }
               if (techPhones.length === 0 && Array.isArray(row.technicians)) {
-                techPhones = row.technicians
-                  .filter(t => t && t.active !== false && !t.isOwner && t.phone)
-                  .map(t => normalizeSaudiPhone(t.phone))
-                  .filter(Boolean);
+                techPhones = row.technicians.filter(t => t && t.active !== false && !t.isOwner && t.phone).map(t => normalizeSaudiPhone(t.phone)).filter(Boolean);
               }
             }
           }
-        } catch (cfgErr) {
-          console.error('Supabase config fetch failed:', cfgErr);
-        }
+        } catch (cfgErr) { console.error('Supabase config fetch failed:', cfgErr); }
       }
     }
 
-    // Fallback to public business phone for owner if still empty
-    if (ownerPhones.length === 0) {
-      ownerPhones = ['966559023342'];
-    }
-
-    // Deduplicate phone lists
+    if (ownerPhones.length === 0) ownerPhones = ['966559023342'];
     ownerPhones = [...new Set(ownerPhones)];
     techPhones = [...new Set(techPhones)];
 
-    // 2) Send automatic WhatsApp messages via Meta Cloud API
-    let ownerNotified = 0;
-    let techNotified = 0;
+    const ownerMsgAr = [`📅 حجز موعد جديد من موقع المبيعات`, `رقم الحجز: ${bookingId}`, `العميل: ${name}`, `الجوال: ${phoneLocal}`, `الموقع: ${locationText}`, `الخدمة: ${service}`, `التاريخ: ${aptDate}`, notes ? `ملاحظات: ${notes}` : ''].filter(Boolean).join('\n');
+    const techMsgEn = [`📅 New Job Booking (Website)`, `Ref: ${bookingId}`, `Customer: ${name}`, `Phone: ${phoneLocal}`, `Location: ${locationText}`, `Service: ${service}`, `Date: ${aptDate}`, notes ? `Notes: ${notes}` : ''].filter(Boolean).join('\n');
+    const customerMsgAr = [`أهلاً ${name} 👋`, `تم حجز موعدك بنجاح لدى مؤسسة دليل الصيانة ✅`, `رقم الحجز: ${bookingId}`, `الخدمة: ${service}`, `التاريخ: ${aptDate}`, `الموقع: ${locationText}`, `سيتواصل معك الفني في أقرب وقت لتأكيد الوقت والوصول.`, `للاستفسار: 0559023342`].join('\n');
 
-    if (waToken && phoneNumberId) {
-      const ownerMsgAr = [
-        `📅 حجز موعد جديد من موقع المبيعات`,
-        `رقم الحجز: ${bookingId}`,
-        `العميل: ${name}`,
-        `الجوال: ${phoneLocal}`,
-        `الموقع: ${locationText}`,
-        `الخدمة: ${service}`,
-        `التاريخ: ${aptDate}`,
-        `الوقت: ${aptTime || 'حسب التنسيق'}`,
-        notes ? `ملاحظات: ${notes}` : ''
-      ].filter(Boolean).join('\n');
+    let ownerNotified = 0, techNotified = 0;
+    for (const op of ownerPhones) { if ((await sendWaText(op, ownerMsgAr, waToken, phoneNumberId)).ok) ownerNotified++; }
+    for (const tp of techPhones) { if ((await sendWaText(tp, techMsgEn, waToken, phoneNumberId)).ok) techNotified++; }
+    const customerNotified = (await sendWaText(phoneNorm, customerMsgAr, waToken, phoneNumberId)).ok;
 
-      const techMsgEn = [
-        `📅 New Job Booking (Website)`,
-        `Ref: ${bookingId}`,
-        `Customer: ${name}`,
-        `Phone: ${phoneLocal}`,
-        `Location: ${locationText}`,
-        `Service: ${service}`,
-        `Date: ${aptDate}`,
-        `Time: ${aptTime || 'To be confirmed'}`,
-        notes ? `Notes: ${notes}` : ''
-      ].filter(Boolean).join('\n');
-
-      for (const op of ownerPhones) {
-        const r = await sendWaText(waToken, phoneNumberId, op, ownerMsgAr);
-        if (r.ok) ownerNotified++;
-      }
-      for (const tp of techPhones) {
-        const r = await sendWaText(waToken, phoneNumberId, tp, techMsgEn);
-        if (r.ok) techNotified++;
-      }
-    }
-
-    return res.status(200).json({
-      ok: true,
-      bookingId,
-      saved,
-      ownerNotified,
-      techNotified,
-      waConfigured: Boolean(waToken && phoneNumberId)
-    });
+    return res.status(200).json({ ok: true, bookingId, saved, ownerNotified, techNotified, customerNotified, relayMode: !(waToken && phoneNumberId) });
   } catch (err) {
-    return res.status(500).json({
-      ok: false,
-      error: 'حدث خطأ أثناء تسجيل الحجز، يرجى المحاولة مرة أخرى أو التواصل عبر واتساب.'
-    });
+    return res.status(500).json({ ok: false, error: 'حدث خطأ أثناء تسجيل الحجز، يرجى المحاولة مرة أخرى أو التواصل عبر واتساب.' });
   }
 }
