@@ -1,3 +1,10 @@
+// Vercel Serverless Function — Sales Website Self-Booking (dalil-alsyana.online)
+// Parallelized for fast confirmation (~1-2s):
+//   1) Saves booking to Supabase `appointments` + reads `shop_config` IN PARALLEL
+//   2) Sends WhatsApp alerts to Owner (AR), Tech(s) (EN), Customer (AR) IN PARALLEL
+// Sends directly via Meta Cloud API if WHATSAPP_TOKEN is set, otherwise relays
+// automatically through the POS app endpoint (daleel-pos.vercel.app/api/send-whatsapp).
+
 const POS_WA_RELAY_URL = process.env.POS_WA_RELAY_URL || 'https://daleel-pos.vercel.app/api/send-whatsapp';
 
 function normalizeSaudiPhone(raw) {
@@ -17,36 +24,66 @@ function localSaudiPhone(raw) {
 function parsePhoneList(val) {
   if (!val) return [];
   if (Array.isArray(val)) return val.map(normalizeSaudiPhone).filter(Boolean);
-  return String(val).split(/[,;\s]+/).map(normalizeSaudiPhone).filter(Boolean);
+  return String(val)
+    .split(/[,;\s]+/)
+    .map(normalizeSaudiPhone)
+    .filter(Boolean);
 }
 
-async function sendWaText(toPhone, bodyText, waToken, phoneNumberId) {
+function fetchWithTimeout(url, options = {}, ms = 6500) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  return fetch(url, { ...options, signal: controller.signal }).finally(() => clearTimeout(timer));
+}
+
+async function sendWaText(role, toPhone, bodyText, waToken, phoneNumberId) {
   try {
     if (waToken && phoneNumberId) {
-      const res = await fetch(`https://graph.facebook.com/v22.0/${phoneNumberId}/messages`, {
+      const res = await fetchWithTimeout(`https://graph.facebook.com/v22.0/${phoneNumberId}/messages`, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${waToken}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messaging_product: 'whatsapp', to: toPhone, type: 'text', text: { body: bodyText } })
+        headers: {
+          Authorization: `Bearer ${waToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          messaging_product: 'whatsapp',
+          to: toPhone,
+          type: 'text',
+          text: { body: bodyText }
+        })
       });
       const data = await res.json().catch(() => ({}));
-      return { ok: res.ok, mode: 'direct_meta', data };
+      const errCode = data?.error?.code || null;
+      const errMsg = data?.error?.message || null;
+      return { role, to: toPhone, ok: res.ok, mode: 'direct_meta', errCode, errMsg };
     }
-    const relayRes = await fetch(POS_WA_RELAY_URL, {
+
+    const relayRes = await fetchWithTimeout(POS_WA_RELAY_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ customerPhone: toPhone, directText: bodyText })
+      body: JSON.stringify({
+        customerPhone: toPhone,
+        directText: bodyText
+      })
     });
     const relayData = await relayRes.json().catch(() => ({}));
-    return { ok: relayRes.ok && relayData?.ok !== false, mode: 'pos_relay', data: relayData };
+    const ok = relayRes.ok && relayData?.ok !== false;
+    const errCode = relayData?.error?.code || relayData?.code || null;
+    const errMsg = ok ? null : (relayData?.error?.message || relayData?.error || `HTTP ${relayRes.status}`);
+    return { role, to: toPhone, ok, mode: 'pos_relay', errCode, errMsg };
   } catch (err) {
-    return { ok: false, error: String(err?.message || err) };
+    return { role, to: toPhone, ok: false, mode: 'exception', errCode: null, errMsg: String(err?.message || err) };
   }
 }
 
 export default async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  if (req.method === 'OPTIONS') return res.status(200).json({ ok: true });
-  if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Method not allowed' });
+  if (req.method === 'OPTIONS') {
+    return res.status(200).json({ ok: true });
+  }
+  if (req.method !== 'POST') {
+    return res.status(405).json({ ok: false, error: 'Method not allowed' });
+  }
 
   try {
     const body = req.body || {};
@@ -61,12 +98,20 @@ export default async function handler(req, res) {
     const notes = String(body.note || '').trim().slice(0, 400);
 
     if (!name || !phoneNorm || !service || !aptDate) {
-      return res.status(400).json({ ok: false, error: 'يرجى تعبئة الاسم ورقم الجوال ونوع الخدمة والتاريخ.' });
+      return res.status(400).json({
+        ok: false,
+        error: 'يرجى تعبئة الاسم ورقم الجوال ونوع الخدمة والتاريخ.'
+      });
     }
 
     const bookingId = 'WEB-' + Date.now().toString(36).toUpperCase().slice(-6);
     const locationText = district ? `${city} - ${district}` : city;
-    const fullNoteAr = [`العميل: ${name}`, `الموقع: ${locationText}`, notes ? `ملاحظات: ${notes}` : '', `المصدر: موقع المبيعات (${bookingId})`].filter(Boolean).join(' | ');
+    const fullNoteAr = [
+      `العميل: ${name}`,
+      `الموقع: ${locationText}`,
+      notes ? `ملاحظات: ${notes}` : '',
+      `المصدر: موقع المبيعات (${bookingId})`
+    ].filter(Boolean).join(' | ');
 
     const sbUrl = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
     const sbKey = process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_KEY || '';
@@ -77,35 +122,60 @@ export default async function handler(req, res) {
     let ownerPhones = parsePhoneList(process.env.OWNER_PHONES || process.env.OWNER_PHONE);
     let techPhones = parsePhoneList(process.env.TECH_PHONES || process.env.TECH_PHONE);
 
+    // 1) Run Supabase INSERT + config SELECT in PARALLEL
     if (sbUrl && sbKey) {
-      const sbHeaders = { apikey: sbKey, Authorization: `Bearer ${sbKey}`, 'Content-Type': 'application/json' };
-      try {
-        const insRes = await fetch(`${sbUrl}/rest/v1/appointments`, {
-          method: 'POST',
-          headers: { ...sbHeaders, Prefer: 'return=minimal' },
-          body: JSON.stringify({ id: bookingId, phone: phoneLocal, apt_date: aptDate, apt_time: aptTime, service, note: fullNoteAr, status: 'pending', tech_name: '' })
-        });
-        saved = insRes.ok;
-      } catch (sbErr) { console.error('Supabase insert failed:', sbErr); }
+      const sbHeaders = {
+        apikey: sbKey,
+        Authorization: `Bearer ${sbKey}`,
+        'Content-Type': 'application/json'
+      };
 
-      if (ownerPhones.length === 0 || techPhones.length === 0) {
-        try {
-          const cfgRes = await fetch(`${sbUrl}/rest/v1/shop_config?id=eq.main&select=settings,technicians`, { headers: sbHeaders });
-          if (cfgRes.ok) {
-            const rows = await cfgRes.json();
-            const row = Array.isArray(rows) ? rows[0] : null;
-            if (row) {
-              if (ownerPhones.length === 0) {
-                const s = row.settings || {};
-                const fromCfg = parsePhoneList(s.ownerPhones);
-                ownerPhones = fromCfg.length > 0 ? fromCfg : parsePhoneList(s.ownerAlertPhone);
-              }
-              if (techPhones.length === 0 && Array.isArray(row.technicians)) {
-                techPhones = row.technicians.filter(t => t && t.active !== false && !t.isOwner && t.phone).map(t => normalizeSaudiPhone(t.phone)).filter(Boolean);
-              }
-            }
-          }
-        } catch (cfgErr) { console.error('Supabase config fetch failed:', cfgErr); }
+      const insertPromise = fetchWithTimeout(`${sbUrl}/rest/v1/appointments`, {
+        method: 'POST',
+        headers: { ...sbHeaders, Prefer: 'return=minimal' },
+        body: JSON.stringify({
+          id: bookingId,
+          phone: phoneLocal,
+          apt_date: aptDate,
+          apt_time: aptTime,
+          service,
+          note: fullNoteAr,
+          status: 'pending',
+          tech_name: ''
+        })
+      }, 6000).then(r => r.ok).catch(err => {
+        console.error('Supabase insert failed:', err);
+        return false;
+      });
+
+      const cfgPromise = (ownerPhones.length === 0 || techPhones.length === 0)
+        ? fetchWithTimeout(`${sbUrl}/rest/v1/shop_config?id=eq.main&select=settings,technicians`, {
+            headers: sbHeaders
+          }, 6000)
+            .then(async r => (r.ok ? r.json() : null))
+            .catch(err => {
+              console.error('Supabase config fetch failed:', err);
+              return null;
+            })
+        : Promise.resolve(null);
+
+      const [insOk, cfgRows] = await Promise.all([insertPromise, cfgPromise]);
+      saved = insOk;
+
+      const row = Array.isArray(cfgRows) ? cfgRows[0] : null;
+      if (row) {
+        if (ownerPhones.length === 0) {
+          const s = row.settings || {};
+          const fromCfg = parsePhoneList(s.ownerPhones);
+          if (fromCfg.length > 0) ownerPhones = fromCfg;
+          else if (s.ownerAlertPhone) ownerPhones = parsePhoneList(s.ownerAlertPhone);
+        }
+        if (techPhones.length === 0 && Array.isArray(row.technicians)) {
+          techPhones = row.technicians
+            .filter(t => t && t.active !== false && !t.isOwner && t.phone)
+            .map(t => normalizeSaudiPhone(t.phone))
+            .filter(Boolean);
+        }
       }
     }
 
@@ -113,17 +183,68 @@ export default async function handler(req, res) {
     ownerPhones = [...new Set(ownerPhones)];
     techPhones = [...new Set(techPhones)];
 
-    const ownerMsgAr = [`📅 حجز موعد جديد من موقع المبيعات`, `رقم الحجز: ${bookingId}`, `العميل: ${name}`, `الجوال: ${phoneLocal}`, `الموقع: ${locationText}`, `الخدمة: ${service}`, `التاريخ: ${aptDate}`, notes ? `ملاحظات: ${notes}` : ''].filter(Boolean).join('\n');
-    const techMsgEn = [`📅 New Job Booking (Website)`, `Ref: ${bookingId}`, `Customer: ${name}`, `Phone: ${phoneLocal}`, `Location: ${locationText}`, `Service: ${service}`, `Date: ${aptDate}`, notes ? `Notes: ${notes}` : ''].filter(Boolean).join('\n');
-    const customerMsgAr = [`أهلاً ${name} 👋`, `تم حجز موعدك بنجاح لدى مؤسسة دليل الصيانة ✅`, `رقم الحجز: ${bookingId}`, `الخدمة: ${service}`, `التاريخ: ${aptDate}`, `الموقع: ${locationText}`, `سيتواصل معك الفني في أقرب وقت لتأكيد الوقت والوصول.`, `للاستفسار: 0559023342`].join('\n');
+    // 2) Send Owner (AR), Tech(s) (EN), Customer (AR) WhatsApp alerts IN PARALLEL
+    const ownerMsgAr = [
+      `📅 حجز موعد جديد من موقع المبيعات`,
+      `رقم الحجز: ${bookingId}`,
+      `العميل: ${name}`,
+      `الجوال: ${phoneLocal}`,
+      `الموقع: ${locationText}`,
+      `الخدمة: ${service}`,
+      `التاريخ: ${aptDate}`,
+      notes ? `ملاحظات: ${notes}` : ''
+    ].filter(Boolean).join('\n');
 
-    let ownerNotified = 0, techNotified = 0;
-    for (const op of ownerPhones) { if ((await sendWaText(op, ownerMsgAr, waToken, phoneNumberId)).ok) ownerNotified++; }
-    for (const tp of techPhones) { if ((await sendWaText(tp, techMsgEn, waToken, phoneNumberId)).ok) techNotified++; }
-    const customerNotified = (await sendWaText(phoneNorm, customerMsgAr, waToken, phoneNumberId)).ok;
+    const techMsgEn = [
+      `📅 New Job Booking (Website)`,
+      `Ref: ${bookingId}`,
+      `Customer: ${name}`,
+      `Phone: ${phoneLocal}`,
+      `Location: ${locationText}`,
+      `Service: ${service}`,
+      `Date: ${aptDate}`,
+      notes ? `Notes: ${notes}` : ''
+    ].filter(Boolean).join('\n');
 
-    return res.status(200).json({ ok: true, bookingId, saved, ownerNotified, techNotified, customerNotified, relayMode: !(waToken && phoneNumberId) });
+    const customerMsgAr = [
+      `أهلاً ${name} 👋`,
+      `تم حجز موعدك بنجاح لدى دليل الصيانة ✅`,
+      `رقم الحجز: ${bookingId}`,
+      `الخدمة: ${service}`,
+      `التاريخ: ${aptDate}`,
+      `الموقع: ${locationText}`,
+      `سيتواصل معك الفني في أقرب وقت لتأكيد الوقت والوصول.`,
+      `للاستفسار: 0559023342`
+    ].join('\n');
+
+    const tasks = [
+      ...ownerPhones.map(op => sendWaText('owner', op, ownerMsgAr, waToken, phoneNumberId)),
+      ...techPhones.map(tp => sendWaText('tech', tp, techMsgEn, waToken, phoneNumberId)),
+      sendWaText('customer', phoneNorm, customerMsgAr, waToken, phoneNumberId)
+    ];
+
+    const settled = await Promise.allSettled(tasks);
+    const results = settled.map(s => (s.status === 'fulfilled' ? s.value : { ok: false, errMsg: String(s.reason) }));
+
+    const ownerNotified = results.filter(r => r.role === 'owner' && r.ok).length;
+    const techNotified = results.filter(r => r.role === 'tech' && r.ok).length;
+    const customerNotified = results.some(r => r.role === 'customer' && r.ok);
+    const waErrors = results.filter(r => !r.ok).map(r => ({ role: r.role, errCode: r.errCode, errMsg: r.errMsg }));
+
+    return res.status(200).json({
+      ok: true,
+      bookingId,
+      saved,
+      ownerNotified,
+      techNotified,
+      customerNotified,
+      waErrors,
+      relayMode: !(waToken && phoneNumberId)
+    });
   } catch (err) {
-    return res.status(500).json({ ok: false, error: 'حدث خطأ أثناء تسجيل الحجز، يرجى المحاولة مرة أخرى أو التواصل عبر واتساب.' });
+    return res.status(500).json({
+      ok: false,
+      error: 'حدث خطأ أثناء تسجيل الحجز، يرجى المحاولة مرة أخرى أو التواصل عبر واتساب.'
+    });
   }
 }
