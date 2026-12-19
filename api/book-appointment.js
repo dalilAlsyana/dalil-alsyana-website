@@ -7,6 +7,28 @@
 
 const POS_WA_RELAY_URL = process.env.POS_WA_RELAY_URL || 'https://daleel-pos.vercel.app/api/send-whatsapp';
 const DEFAULT_MAX_DAILY_APPOINTMENTS = Math.max(1, Number(process.env.MAX_DAILY_APPOINTMENTS || 4));
+const SAME_DAY_CUTOFF_HOUR = 20; // 8:00 PM Asia/Riyadh
+
+function getRiyadhNowParts() {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Riyadh',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    hour12: false
+  }).formatToParts(new Date());
+  const map = {};
+  for (const p of parts) map[p.type] = p.value;
+  const dateStr = `${map.year}-${map.month}-${map.day}`;
+  const hourNum = Number(map.hour || 0) % 24;
+  return { dateStr, hourNum };
+}
+
+function isSameDayClosedRiyadh(aptDate) {
+  const { dateStr, hourNum } = getRiyadhNowParts();
+  return aptDate === dateStr && hourNum >= SAME_DAY_CUTOFF_HOUR;
+}
 
 async function getDailyAppointmentCount(sbUrl, sbKey, aptDate) {
   if (!sbUrl || !sbKey || !aptDate) return null;
@@ -109,8 +131,10 @@ export default async function handler(req, res) {
     }
     const bookedCount = await getDailyAppointmentCount(sbUrlEnv, sbKeyEnv, checkDate);
     if (bookedCount === null) {
-      return res.status(200).json({ ok: true, date: checkDate, maxDaily: DEFAULT_MAX_DAILY_APPOINTMENTS, available: true, remaining: null });
+      const closedForDay = isSameDayClosedRiyadh(checkDate);
+      return res.status(200).json({ ok: true, date: checkDate, maxDaily: DEFAULT_MAX_DAILY_APPOINTMENTS, closedForDay, available: !closedForDay, remaining: null });
     }
+    const closedForDay = isSameDayClosedRiyadh(checkDate);
     const remaining = Math.max(0, DEFAULT_MAX_DAILY_APPOINTMENTS - bookedCount);
     return res.status(200).json({
       ok: true,
@@ -118,8 +142,9 @@ export default async function handler(req, res) {
       maxDaily: DEFAULT_MAX_DAILY_APPOINTMENTS,
       bookedCount,
       remaining,
+      closedForDay,
       full: bookedCount >= DEFAULT_MAX_DAILY_APPOINTMENTS,
-      available: bookedCount < DEFAULT_MAX_DAILY_APPOINTMENTS
+      available: !closedForDay && bookedCount < DEFAULT_MAX_DAILY_APPOINTMENTS
     });
   }
 
@@ -164,6 +189,15 @@ export default async function handler(req, res) {
     let ownerPhones = parsePhoneList(process.env.OWNER_PHONES || process.env.OWNER_PHONE);
     let techPhones = parsePhoneList(process.env.TECH_PHONES || process.env.TECH_PHONE);
 
+    // 0) Close same-day booking after 8:00 PM Saudi time (Asia/Riyadh)
+    if (isSameDayClosedRiyadh(aptDate)) {
+      return res.status(400).json({
+        ok: false,
+        closedForDay: true,
+        error: 'انتهى وقت حجز مواعيد اليوم (بعد الساعة 8 مساءً) — يرجى اختيار تاريخ الغد أو يوم آخر.'
+      });
+    }
+
     // 1) Enforce daily appointment cap (default: 4 non-cancelled appointments per day) BEFORE inserting
     if (sbUrl && sbKey) {
       const existingCount = await getDailyAppointmentCount(sbUrl, sbKey, aptDate);
@@ -173,7 +207,7 @@ export default async function handler(req, res) {
           full: true,
           maxDaily: DEFAULT_MAX_DAILY_APPOINTMENTS,
           bookedCount: existingCount,
-          error: `اكتمل عدد المواعيد المتاحة لهذا اليوم (${DEFAULT_MAX_DAILY_APPOINTMENTS} مواعيد كحد أقصى). يرجى اختيار يوم آخر أو التواصل معنا عبر واتساب: 0559023342.`
+          error: 'اكتملت مواعيد هذا اليوم — يرجى اختيار يوم آخر أو التواصل معنا عبر واتساب للحالات العاجلة: 0559023342.'
         });
       }
     }
