@@ -6,6 +6,24 @@
 // automatically through the POS app endpoint (daleel-pos.vercel.app/api/send-whatsapp).
 
 const POS_WA_RELAY_URL = process.env.POS_WA_RELAY_URL || 'https://daleel-pos.vercel.app/api/send-whatsapp';
+const DEFAULT_MAX_DAILY_APPOINTMENTS = Math.max(1, Number(process.env.MAX_DAILY_APPOINTMENTS || 4));
+
+async function getDailyAppointmentCount(sbUrl, sbKey, aptDate) {
+  if (!sbUrl || !sbKey || !aptDate) return null;
+  try {
+    const r = await fetchWithTimeout(
+      `${sbUrl}/rest/v1/appointments?apt_date=eq.${encodeURIComponent(aptDate)}&status=neq.cancelled&select=id`,
+      { headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}` } },
+      5500
+    );
+    if (!r.ok) return null;
+    const rows = await r.json().catch(() => null);
+    return Array.isArray(rows) ? rows.length : null;
+  } catch (err) {
+    console.error('Supabase daily count failed:', err);
+    return null;
+  }
+}
 
 function normalizeSaudiPhone(raw) {
   let p = String(raw || '').replace(/\D/g, '');
@@ -81,6 +99,30 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') {
     return res.status(200).json({ ok: true });
   }
+  const sbUrlEnv = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
+  const sbKeyEnv = process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_KEY || '';
+
+  if (req.method === 'GET') {
+    const checkDate = String((req.query && req.query.checkDate) || '').trim().slice(0, 20);
+    if (!checkDate) {
+      return res.status(200).json({ ok: true, maxDaily: DEFAULT_MAX_DAILY_APPOINTMENTS });
+    }
+    const bookedCount = await getDailyAppointmentCount(sbUrlEnv, sbKeyEnv, checkDate);
+    if (bookedCount === null) {
+      return res.status(200).json({ ok: true, date: checkDate, maxDaily: DEFAULT_MAX_DAILY_APPOINTMENTS, available: true, remaining: null });
+    }
+    const remaining = Math.max(0, DEFAULT_MAX_DAILY_APPOINTMENTS - bookedCount);
+    return res.status(200).json({
+      ok: true,
+      date: checkDate,
+      maxDaily: DEFAULT_MAX_DAILY_APPOINTMENTS,
+      bookedCount,
+      remaining,
+      full: bookedCount >= DEFAULT_MAX_DAILY_APPOINTMENTS,
+      available: bookedCount < DEFAULT_MAX_DAILY_APPOINTMENTS
+    });
+  }
+
   if (req.method !== 'POST') {
     return res.status(405).json({ ok: false, error: 'Method not allowed' });
   }
@@ -122,7 +164,21 @@ export default async function handler(req, res) {
     let ownerPhones = parsePhoneList(process.env.OWNER_PHONES || process.env.OWNER_PHONE);
     let techPhones = parsePhoneList(process.env.TECH_PHONES || process.env.TECH_PHONE);
 
-    // 1) Run Supabase INSERT + config SELECT in PARALLEL
+    // 1) Enforce daily appointment cap (default: 4 non-cancelled appointments per day) BEFORE inserting
+    if (sbUrl && sbKey) {
+      const existingCount = await getDailyAppointmentCount(sbUrl, sbKey, aptDate);
+      if (existingCount !== null && existingCount >= DEFAULT_MAX_DAILY_APPOINTMENTS) {
+        return res.status(409).json({
+          ok: false,
+          full: true,
+          maxDaily: DEFAULT_MAX_DAILY_APPOINTMENTS,
+          bookedCount: existingCount,
+          error: `اكتمل عدد المواعيد المتاحة لهذا اليوم (${DEFAULT_MAX_DAILY_APPOINTMENTS} مواعيد كحد أقصى). يرجى اختيار يوم آخر أو التواصل معنا عبر واتساب: 0559023342.`
+        });
+      }
+    }
+
+    // 2) Run Supabase INSERT + config SELECT in PARALLEL
     if (sbUrl && sbKey) {
       const sbHeaders = {
         apikey: sbKey,
