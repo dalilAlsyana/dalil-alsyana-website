@@ -1186,7 +1186,7 @@
       </div>
       <div class="foot-bottom">
         <span>© 2026 مؤسسة دليل الصيانة. جميع الحقوق محفوظة.</span>
-        <span>dalil-alsyana.online · <span dir="ltr">v13</span></span>
+        <span>dalil-alsyana.online · <span dir="ltr">v14</span></span>
       </div>
     </div>
   </footer>
@@ -1209,11 +1209,30 @@
       const waDirectBtn = document.getElementById('bk-wa-direct');
       const newBtn = document.getElementById('bk-new');
 
+      function getMinBookingDateRiyadh() {
+        const parts = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Riyadh',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          hour12: false
+        }).formatToParts(new Date());
+        const m = {};
+        for (const p of parts) m[p.type] = p.value;
+        const base = new Date(Number(m.year), Number(m.month) - 1, Number(m.day));
+        const hour = Number(m.hour || 0) % 24;
+        if (hour >= 20) {
+          base.setDate(base.getDate() + 1);
+        }
+        return base.getFullYear() + '-' + String(base.getMonth() + 1).padStart(2, '0') + '-' + String(base.getDate()).padStart(2, '0');
+      }
+      window.getMinBookingDateRiyadhV14 = getMinBookingDateRiyadh;
+
       if (dateInput) {
-        const now = new Date();
-        const iso = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
-        dateInput.value = iso;
-        dateInput.min = iso;
+        const minIso = getMinBookingDateRiyadh();
+        dateInput.value = minIso;
+        dateInput.min = minIso;
       }
 
       function readData() {
@@ -1312,14 +1331,15 @@
           form.style.display = 'block';
           form.reset();
           if (dateInput) {
-            const now = new Date();
-            dateInput.value = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+            const minIso = getMinBookingDateRiyadh();
+            dateInput.value = minIso;
+            dateInput.min = minIso;
           }
         });
       }
     })();
   
-    (function setupDailyLimitHintV11() {
+    (function setupDailyLimitHintV14() {
       const dateEl = document.getElementById('bk-date');
       const hintEl = document.getElementById('bk-date-hint');
       const subBtn = document.getElementById('bk-submit');
@@ -1329,18 +1349,26 @@
         if (!val) { hintEl.style.display = 'none'; if (subBtn) subBtn.disabled = false; return; }
         hintEl.style.display = 'block';
         hintEl.style.color = '#64748b';
-        hintEl.textContent = 'جاري التحقق من المواعيد المتاحة لهذا اليوم...';
+        hintEl.textContent = 'جاري التحقق من التوفر...';
         try {
           const r = await fetch(`/api/book-appointment?checkDate=${encodeURIComponent(val)}`);
           const data = await r.json().catch(() => null);
           if (!data || !data.ok) { hintEl.style.display = 'none'; if (subBtn) subBtn.disabled = false; return; }
-          if (data.full) {
+          if (data.closedForDay) {
             hintEl.style.color = '#dc2626';
-            hintEl.textContent = `اكتملت المواعيد لهذا اليوم (${data.maxDaily} مواعيد كحد أقصى) — يرجى اختيار يوم آخر.`;
+            hintEl.textContent = 'انتهى وقت حجز مواعيد اليوم (بعد الساعة 8 مساءً) — يرجى اختيار تاريخ الغد أو يوم آخر.';
             if (subBtn) subBtn.disabled = true;
-          } else if (typeof data.remaining === 'number') {
+          } else if (data.full) {
+            hintEl.style.color = '#dc2626';
+            hintEl.textContent = 'اكتملت مواعيد هذا اليوم — اختر يوماً آخر أو تواصل واتساب للحالات العاجلة.';
+            if (subBtn) subBtn.disabled = true;
+          } else if (data.remaining === 1) {
+            hintEl.style.color = '#b45309';
+            hintEl.textContent = 'متبقي موعد واحد فقط لهذا اليوم.';
+            if (subBtn) subBtn.disabled = false;
+          } else if (typeof data.remaining === 'number' && data.remaining > 1) {
             hintEl.style.color = '#15803d';
-            hintEl.textContent = `متاح للحجز — متبقي ${data.remaining} من ${data.maxDaily} مواعيد لهذا اليوم.`;
+            hintEl.textContent = 'متاح للحجز لهذا اليوم.';
             if (subBtn) subBtn.disabled = false;
           } else {
             hintEl.style.display = 'none';
