@@ -693,6 +693,7 @@
             <div class="form-field full">
               <label for="bk-date">التاريخ *</label>
               <input id="bk-date" type="date" required />
+              <div id="bk-date-hint" style="margin-top:6px;font-size:12px;font-weight:700;display:none;"></div>
             </div>
             <div class="form-field full">
               <label for="bk-note">ملاحظات (اختياري)</label>
@@ -881,7 +882,7 @@
       </div>
       <div class="foot-bottom">
         <span>© 2026 مؤسسة دليل الصيانة. جميع الحقوق محفوظة.</span>
-        <span>dalil-alsyana.online</span>
+        <span>dalil-alsyana.online · <span dir="ltr">v11</span></span>
       </div>
     </div>
   </footer>
@@ -1013,6 +1014,43 @@
         });
       }
     })();
+  
+    (function setupDailyLimitHintV11() {
+      const dateEl = document.getElementById('bk-date');
+      const hintEl = document.getElementById('bk-date-hint');
+      const subBtn = document.getElementById('bk-submit');
+      if (!dateEl || !hintEl) return;
+      async function checkAvail() {
+        const val = String(dateEl.value || '').trim();
+        if (!val) { hintEl.style.display = 'none'; if (subBtn) subBtn.disabled = false; return; }
+        hintEl.style.display = 'block';
+        hintEl.style.color = '#64748b';
+        hintEl.textContent = 'جاري التحقق من المواعيد المتاحة لهذا اليوم...';
+        try {
+          const r = await fetch(`/api/book-appointment?checkDate=${encodeURIComponent(val)}`);
+          const data = await r.json().catch(() => null);
+          if (!data || !data.ok) { hintEl.style.display = 'none'; if (subBtn) subBtn.disabled = false; return; }
+          if (data.full) {
+            hintEl.style.color = '#dc2626';
+            hintEl.textContent = `اكتملت المواعيد لهذا اليوم (${data.maxDaily} مواعيد كحد أقصى) — يرجى اختيار يوم آخر.`;
+            if (subBtn) subBtn.disabled = true;
+          } else if (typeof data.remaining === 'number') {
+            hintEl.style.color = '#15803d';
+            hintEl.textContent = `متاح للحجز — متبقي ${data.remaining} من ${data.maxDaily} مواعيد لهذا اليوم.`;
+            if (subBtn) subBtn.disabled = false;
+          } else {
+            hintEl.style.display = 'none';
+            if (subBtn) subBtn.disabled = false;
+          }
+        } catch (e) {
+          hintEl.style.display = 'none';
+          if (subBtn) subBtn.disabled = false;
+        }
+      }
+      dateEl.addEventListener('change', checkAvail);
+      if (dateEl.value) checkAvail();
+    })();
+
   </script>
 </body>
 </html>
