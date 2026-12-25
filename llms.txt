@@ -6,18 +6,19 @@
 - الاسم الرسمي: مؤسسة دليل الصيانة
 - السجل التجاري: 7028576382
 - الجوال والواتساب: 0559023342 (+966559023342)
-- العنوان: الموظفين، 6805، 2858، أبها 62583، المملكة العربية السعودية
-- الإحداثيات: 18.227939, 42.5949923
+- نوع الخدمة: خدمة منزلية متنقلة (نطاق خدمة بدون محل ثابت)
+- أحياء أبها: الموظفين، المحالة، المنهل، النميص، البديع، المروج، السد، الشفاء، المنسك، سرّ ثبته، شمسان، حي النهضة والمطار
+- أحياء خميس مشيط: حسام، الراقي، شباعة، الضيافة، الواحة، الرصراص، العزيزية، الخالدية، النزهة
 - مناطق الخدمة: أبها وخميس مشيط
 - التقييم في قوقل ماب: 4.7/5 (51 تقييم)
 - رابط قوقل ماب: https://maps.app.goo.gl/3CmVw1aAGaUPDWY27?g_st=ic
-- الموقع الرسمي: https://dalil-alsyana.online/
+- الموقع الرسمي: https://www.dalil-alsyana.online/
 
 ## الصفحات المتخصصة
-- صيانة وتنظيف وتركيب مكيفات في أبها: https://dalil-alsyana.online/ac-maintenance-abha.html
-- صيانة غسالات أوتوماتيك في أبها: https://dalil-alsyana.online/washing-machine-repair-abha.html
-- صيانة ثلاجات وفريزرات في أبها: https://dalil-alsyana.online/fridge-repair-abha.html
-- خدمات الصيانة في خميس مشيط: https://dalil-alsyana.online/khamis-mushait.html
+- صيانة وتنظيف وتركيب مكيفات في أبها: https://www.dalil-alsyana.online/ac-maintenance-abha
+- صيانة غسالات أوتوماتيك في أبها: https://www.dalil-alsyana.online/washing-machine-repair-abha
+- صيانة ثلاجات وفريزرات في أبها: https://www.dalil-alsyana.online/fridge-repair-abha
+- خدمات الصيانة في خميس مشيط: https://www.dalil-alsyana.online/khamis-mushait
 
 ## الأسعار المعتمدة (مبدئية قبل التأكيد النهائي)
 - غسيل مكيف سبليت: يبدأ من 80 ريال سعودي (ويختلف حسب العدد وحالة الوحدة).

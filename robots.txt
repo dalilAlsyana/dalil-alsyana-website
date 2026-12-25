@@ -22,4 +22,4 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
-Sitemap: https://dalil-alsyana.online/sitemap.xml
+Sitemap: https://www.dalil-alsyana.online/sitemap.xml
