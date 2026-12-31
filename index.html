@@ -218,7 +218,7 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      transition: border-color .15s;
+      transition: border-color .15s, transform .15s, box-shadow .15s; text-decoration: none;
     }
     .nav-phone:hover { border-color: var(--ink); }
 
@@ -933,7 +933,7 @@
     @media (prefers-reduced-motion:reduce) { .dl-reveal{opacity:1!important;transform:none!important;} .dl-float-wa{animation:none!important;} }
   </style>
 
-  <style id="daleel-svc-grid-v25">
+  <style id="daleel-svc-grid-v26">
     .dl-svc-wrap { max-width:1100px; margin:24px auto 0; padding:0 16px; }
     .dl-svc-head { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
     .dl-svc-head h2 { margin:0; font-size:22px; font-weight:900; color:#18181b; }
@@ -991,10 +991,11 @@
         <h1>صيانة المكيفات والغسالات والثلاجات</h1>
         <p class="hero-lead">تأسيس وتركيب وغسيل وتصليح المكيفات بضمان وفاتورة رسمية.</p>
 
-        <a href="#reviews" class="trust-rating" aria-label="تقييم دليل الصيانة على قوقل ماب">
+        <a href="https://maps.app.goo.gl/3CmVw1aAGaUPDWY27?g_st=ic" target="_blank" rel="noopener" class="trust-rating" aria-label="عرض موقع وتقييمات دليل الصيانة على قوقل ماب" onclick="if(window.gtag)gtag('event','maps_click',{placement:'hero_trust_badge'})">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#ea4335" aria-hidden="true" style="flex-shrink:0;"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>
           <span class="trust-stars" aria-hidden="true">★★★★★</span>
           <span dir="ltr">4.7</span>
-          <span class="trust-meta">· 51 تقييم حقيقي على قوقل ماب</span>
+          <span class="trust-meta">· 51 تقييم · موقعنا على قوقل ماب ↗</span>
         </a>
 
         <div class="actions">
@@ -1088,54 +1089,63 @@
   </div>
 
 
-  <section id="services" class="block">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <span class="section-kicker">الخدمات</span>
-          <h2>ما الذي نقدّمه لك</h2>
-        </div>
-        <p>فنيون متخصصون في التكييف والغسالات والثلاجات للمنازل والمنشآت التجارية.</p>
+  <section class="dl-svc-wrap" id="services" style="margin:36px auto 28px;">
+    <div class="dl-svc-head">
+      <div>
+        <h2>خدماتنا في أبها وخميس مشيط</h2>
+        <p>اختر الخدمة وشوف السعر المبدئي واحجز مباشرة عبر الواتساب</p>
       </div>
-
-      <div class="svc-grid">
-        <article class="svc-cell">
-          <div>
-            <div class="svc-head">
-              <span class="svc-num">01</span>
-              <svg class="svc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93 4.93 19.07"/></svg>
-            </div>
-            <h3>صيانة وغسيل وتركيب وتأسيس المكيفات</h3>
-            <p>فحص الأعطال وتحديدها بدقة، غسيل المكيفات بضغط الماء، شحن الفريون، إصلاح التسريبات، وفك وتركيب وتأسيس مواسير النحاس للمكيفات السبليت والشباك والدولابي.</p>
-          </div>
-          <div class="svc-list">تأسيس وتركيب سبليت · شباك · دولابي · غسيل وتعبئة فريون · تغيير كمبروسر</div>
-        </article>
-
-        <article class="svc-cell">
-          <div>
-            <div class="svc-head">
-              <span class="svc-num">02</span>
-              <svg class="svc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="2" width="18" height="20" rx="2"/><circle cx="12" cy="13" r="5"/><path d="M7 6h2M15 6h2"/></svg>
-            </div>
-            <h3>صيانة الغسالات الأوتوماتيك والعادية</h3>
-            <p>معالجة أعطال العصر والتصريف والاهتزاز، تبديل الطرمبات والسيور والرومان، وإصلاح اللوحات الإلكترونية وأقفال الأبواب لمختلف الماركات.</p>
-          </div>
-          <div class="svc-list">أمامية · فوق أوتوماتيك · حوضين · تصريف وعصر</div>
-        </article>
-
-        <article class="svc-cell">
-          <div>
-            <div class="svc-head">
-              <span class="svc-num">03</span>
-              <svg class="svc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="4" y1="10" x2="20" y2="10"/><line x1="8" y1="6" x2="8" y2="7"/><line x1="8" y1="14" x2="8" y2="17"/></svg>
-            </div>
-            <h3>صيانة الثلاجات والفريزرات</h3>
-            <p>إصلاح ضعف التبريد والتجميد، استبدال الثرموستات والحساسات، شحن الغاز، ومعالجة تسريب المياه ومشاكل الإغلاق للثلاجات المنزلية والتجارية.</p>
-          </div>
-          <div class="svc-list">ثلاجات منزلية · فريزرات · شحن غاز · حساسات وثرموستات</div>
-        </article>
+      <div class="dl-svc-tabs">
+        <button class="dl-svc-tab active" onclick="dlFilterSvc('all',this)">الكل</button>
+        <button class="dl-svc-tab" onclick="dlFilterSvc('ac',this)">المكيفات</button>
+        <button class="dl-svc-tab" onclick="dlFilterSvc('app',this)">غسالات وثلاجات</button>
       </div>
     </div>
+    <div class="dl-svc-grid" id="dlSvcGrid">
+      <div class="dl-svc-card" data-cat="ac">
+        <div class="dl-svc-top"><span class="dl-svc-ico">🛠️</span><span class="dl-svc-tag">ضمان شهر</span></div>
+        <div class="dl-svc-title">صيانة مكيفات سبليت وشباك</div>
+        <div class="dl-svc-price">كشف مجاني داخل أبها*</div>
+        <div class="dl-svc-desc">تشخيص وإصلاح ضعف التبريد، تسريب المياه، وأعطال الكهرباء لجميع الماركات.</div>
+        <div class="dl-svc-actions"><a class="dl-svc-more" href="/ac-maintenance-abha">التفاصيل</a><a class="dl-svc-wa" href="https://wa.me/966559023342?text=%D8%A3%D8%A8%D9%8A%20%D8%B5%D9%8A%D8%A7%D9%86%D8%A9%20%D9%85%D9%83%D9%8A%D9%81">واتساب</a></div>
+      </div>
+      <div class="dl-svc-card" data-cat="ac">
+        <div class="dl-svc-top"><span class="dl-svc-ico">💧</span><span class="dl-svc-tag">الأكثر طلباً</span></div>
+        <div class="dl-svc-title">غسيل مكيفات سبليت</div>
+        <div class="dl-svc-price">من 80 ر.س</div>
+        <div class="dl-svc-desc">تنظيف شامل بدون فك باستخدام كيس الغسيل المخصص مع الحفاظ التام على نظافة المكان.</div>
+        <div class="dl-svc-actions"><a class="dl-svc-more" href="/ac-cleaning-abha">التفاصيل</a><a class="dl-svc-wa" href="https://wa.me/966559023342?text=%D8%A3%D8%A8%D9%8A%20%D8%BA%D8%B3%D9%8A%D9%84%20%D9%85%D9%83%D9%8A%D9%81%20%D8%B3%D8%A8%D9%84%D9%8A%D8%AA">واتساب</a></div>
+      </div>
+      <div class="dl-svc-card" data-cat="ac">
+        <div class="dl-svc-top"><span class="dl-svc-ico">🔧</span><span class="dl-svc-tag">فواتير رسمية</span></div>
+        <div class="dl-svc-title">فك وتركيب مكيفات</div>
+        <div class="dl-svc-price">من 250 ر.س</div>
+        <div class="dl-svc-desc">تركيب مكيفات جديدة أو فك ونقل وتركيب (من 300–350 ر.س) مع التجربة والضمان.</div>
+        <div class="dl-svc-actions"><a class="dl-svc-more" href="/ac-installation-abha">التفاصيل</a><a class="dl-svc-wa" href="https://wa.me/966559023342?text=%D8%A3%D8%A8%D9%8A%20%D8%AA%D8%B1%D9%83%D9%8A%D8%A8%20%D9%85%D9%83%D9%8A%D9%81">واتساب</a></div>
+      </div>
+      <div class="dl-svc-card" data-cat="ac">
+        <div class="dl-svc-top"><span class="dl-svc-ico">❄️</span><span class="dl-svc-tag">فحص تسريب</span></div>
+        <div class="dl-svc-title">تعبئة فريون مكيف</div>
+        <div class="dl-svc-price">من 200 ر.س</div>
+        <div class="dl-svc-desc">فحص ضغط وتحديد مكان التهريب أولاً ثم تعبئة فريون أصلي لضمان تبريد مستمر.</div>
+        <div class="dl-svc-actions"><a class="dl-svc-more" href="/ac-freon-abha">التفاصيل</a><a class="dl-svc-wa" href="https://wa.me/966559023342?text=%D8%A3%D8%A8%D9%8A%20%D8%AA%D8%B9%D8%A8%D8%A6%D8%A9%20%D9%81%D8%B1%D9%8A%D9%88%D9%86">واتساب</a></div>
+      </div>
+      <div class="dl-svc-card" data-cat="app">
+        <div class="dl-svc-top"><span class="dl-svc-ico">🧺</span><span class="dl-svc-tag">طول السنة</span></div>
+        <div class="dl-svc-title">صيانة غسالات اتوماتيك</div>
+        <div class="dl-svc-price">كشف مجاني داخل أبها*</div>
+        <div class="dl-svc-desc">إصلاح عدم تصريف الماء، ضعف العصر، الرجة، وكروت التشغيل لجميع الماركات.</div>
+        <div class="dl-svc-actions"><a class="dl-svc-more" href="/washing-machine-repair-abha">التفاصيل</a><a class="dl-svc-wa" href="https://wa.me/966559023342?text=%D8%A3%D8%A8%D9%8A%20%D8%B5%D9%8A%D8%A7%D9%86%D8%A9%20%D8%BA%D8%B3%D8%A7%D9%84%D8%A9%20%D8%A7%D8%AA%D9%88%D9%85%D8%A7%D8%AA%D9%8A%D9%83">واتساب</a></div>
+      </div>
+      <div class="dl-svc-card" data-cat="app">
+        <div class="dl-svc-top"><span class="dl-svc-ico">🧊</span><span class="dl-svc-tag">خدمة منزلية</span></div>
+        <div class="dl-svc-title">صيانة ثلاجات منزلية</div>
+        <div class="dl-svc-price">كشف مجاني داخل أبها*</div>
+        <div class="dl-svc-desc">إصلاح ضعف التبريد، تجمّد المجرى، الأعطال الكهربائية والمراوح بدون نقل الثلاجة.</div>
+        <div class="dl-svc-actions"><a class="dl-svc-more" href="/fridge-repair-abha">التفاصيل</a><a class="dl-svc-wa" href="https://wa.me/966559023342?text=%D8%A3%D8%A8%D9%8A%20%D8%B5%D9%8A%D8%A7%D9%86%D8%A9%20%D8%AB%D9%84%D8%A7%D8%AC%D8%A9">واتساب</a></div>
+      </div>
+    </div>
+    <p style="font-size:11.5px;color:#71717a;margin:10px 4px 0;">*الكشف مجاني داخل أبها عند الإصلاح، و50 ر.س في حال الفحص فقط (خميس مشيط 50 ر.س).</p>
   </section>
 
   
@@ -1495,7 +1505,7 @@
       </div>
       <div class="foot-bottom">
         <span>© 2026 مؤسسة دليل الصيانة. جميع الحقوق محفوظة.</span>
-        <span>dalil-alsyana.online · <span dir="ltr">v25</span></span>
+        <span>dalil-alsyana.online · <span dir="ltr">v26</span></span>
       </div>
     </div>
   </footer>
@@ -1734,66 +1744,7 @@
       }
     })();
   </script>
-
-  <section class="dl-svc-wrap" id="dl-services-dynamic">
-    <div class="dl-svc-head">
-      <div>
-        <h2>خدماتنا في أبها وخميس مشيط</h2>
-        <p>اختر الخدمة وشوف السعر المبدئي واحجز مباشرة عبر الواتساب</p>
-      </div>
-      <div class="dl-svc-tabs">
-        <button class="dl-svc-tab active" onclick="dlFilterSvc('all',this)">الكل</button>
-        <button class="dl-svc-tab" onclick="dlFilterSvc('ac',this)">المكيفات</button>
-        <button class="dl-svc-tab" onclick="dlFilterSvc('app',this)">غسالات وثلاجات</button>
-      </div>
-    </div>
-    <div class="dl-svc-grid" id="dlSvcGrid">
-      <div class="dl-svc-card" data-cat="ac">
-        <div class="dl-svc-top"><span class="dl-svc-ico">🛠️</span><span class="dl-svc-tag">ضمان شهر</span></div>
-        <div class="dl-svc-title">صيانة مكيفات سبليت وشباك</div>
-        <div class="dl-svc-price">كشف مجاني داخل أبها*</div>
-        <div class="dl-svc-desc">تشخيص وإصلاح ضعف التبريد، تسريب المياه، وأعطال الكهرباء لجميع الماركات.</div>
-        <div class="dl-svc-actions"><a class="dl-svc-more" href="/ac-maintenance-abha">التفاصيل</a><a class="dl-svc-wa" href="https://wa.me/966559023342?text=%D8%A3%D8%A8%D9%8A%20%D8%B5%D9%8A%D8%A7%D9%86%D8%A9%20%D9%85%D9%83%D9%8A%D9%81">واتساب</a></div>
-      </div>
-      <div class="dl-svc-card" data-cat="ac">
-        <div class="dl-svc-top"><span class="dl-svc-ico">💧</span><span class="dl-svc-tag">الأكثر طلباً</span></div>
-        <div class="dl-svc-title">غسيل مكيفات سبليت</div>
-        <div class="dl-svc-price">من 80 ر.س</div>
-        <div class="dl-svc-desc">تنظيف شامل بدون فك باستخدام كيس الغسيل المخصص مع الحفاظ التام على نظافة المكان.</div>
-        <div class="dl-svc-actions"><a class="dl-svc-more" href="/ac-cleaning-abha">التفاصيل</a><a class="dl-svc-wa" href="https://wa.me/966559023342?text=%D8%A3%D8%A8%D9%8A%20%D8%BA%D8%B3%D9%8A%D9%84%20%D9%85%D9%83%D9%8A%D9%81%20%D8%B3%D8%A8%D9%84%D9%8A%D8%AA">واتساب</a></div>
-      </div>
-      <div class="dl-svc-card" data-cat="ac">
-        <div class="dl-svc-top"><span class="dl-svc-ico">🔧</span><span class="dl-svc-tag">فواتير رسمية</span></div>
-        <div class="dl-svc-title">فك وتركيب مكيفات</div>
-        <div class="dl-svc-price">من 250 ر.س</div>
-        <div class="dl-svc-desc">تركيب مكيفات جديدة أو فك ونقل وتركيب (من 300–350 ر.س) مع التجربة والضمان.</div>
-        <div class="dl-svc-actions"><a class="dl-svc-more" href="/ac-installation-abha">التفاصيل</a><a class="dl-svc-wa" href="https://wa.me/966559023342?text=%D8%A3%D8%A8%D9%8A%20%D8%AA%D8%B1%D9%83%D9%8A%D8%A8%20%D9%85%D9%83%D9%8A%D9%81">واتساب</a></div>
-      </div>
-      <div class="dl-svc-card" data-cat="ac">
-        <div class="dl-svc-top"><span class="dl-svc-ico">❄️</span><span class="dl-svc-tag">فحص تسريب</span></div>
-        <div class="dl-svc-title">تعبئة فريون مكيف</div>
-        <div class="dl-svc-price">من 200 ر.س</div>
-        <div class="dl-svc-desc">فحص ضغط وتحديد مكان التهريب أولاً ثم تعبئة فريون أصلي لضمان تبريد مستمر.</div>
-        <div class="dl-svc-actions"><a class="dl-svc-more" href="/ac-freon-abha">التفاصيل</a><a class="dl-svc-wa" href="https://wa.me/966559023342?text=%D8%A3%D8%A8%D9%8A%20%D8%AA%D8%B9%D8%A8%D8%A6%D8%A9%20%D9%81%D8%B1%D9%8A%D9%88%D9%86">واتساب</a></div>
-      </div>
-      <div class="dl-svc-card" data-cat="app">
-        <div class="dl-svc-top"><span class="dl-svc-ico">🧺</span><span class="dl-svc-tag">طول السنة</span></div>
-        <div class="dl-svc-title">صيانة غسالات اتوماتيك</div>
-        <div class="dl-svc-price">كشف مجاني داخل أبها*</div>
-        <div class="dl-svc-desc">إصلاح عدم تصريف الماء، ضعف العصر، الرجة، وكروت التشغيل لجميع الماركات.</div>
-        <div class="dl-svc-actions"><a class="dl-svc-more" href="/washing-machine-repair-abha">التفاصيل</a><a class="dl-svc-wa" href="https://wa.me/966559023342?text=%D8%A3%D8%A8%D9%8A%20%D8%B5%D9%8A%D8%A7%D9%86%D8%A9%20%D8%BA%D8%B3%D8%A7%D9%84%D8%A9%20%D8%A7%D8%AA%D9%88%D9%85%D8%A7%D8%AA%D9%8A%D9%83">واتساب</a></div>
-      </div>
-      <div class="dl-svc-card" data-cat="app">
-        <div class="dl-svc-top"><span class="dl-svc-ico">🧊</span><span class="dl-svc-tag">خدمة منزلية</span></div>
-        <div class="dl-svc-title">صيانة ثلاجات منزلية</div>
-        <div class="dl-svc-price">كشف مجاني داخل أبها*</div>
-        <div class="dl-svc-desc">إصلاح ضعف التبريد، تجمّد المجرى، الأعطال الكهربائية والمراوح بدون نقل الثلاجة.</div>
-        <div class="dl-svc-actions"><a class="dl-svc-more" href="/fridge-repair-abha">التفاصيل</a><a class="dl-svc-wa" href="https://wa.me/966559023342?text=%D8%A3%D8%A8%D9%8A%20%D8%B5%D9%8A%D8%A7%D9%86%D8%A9%20%D8%AB%D9%84%D8%A7%D8%AC%D8%A9">واتساب</a></div>
-      </div>
-    </div>
-    <p style="font-size:11.5px;color:#71717a;margin:10px 4px 0;">*الكشف مجاني داخل أبها عند الإصلاح، و50 ر.س في حال الفحص فقط (خميس مشيط 50 ر.س).</p>
-  </section>
-  <script id="daleel-svc-filter-v25">
+  <script id="daleel-svc-filter-v26">
     function dlFilterSvc(cat, btn){
       document.querySelectorAll('.dl-svc-tab').forEach(function(b){ b.classList.remove('active'); });
       btn.classList.add('active');
