@@ -130,6 +130,17 @@
       font-weight: 700;
     }
   </style>
+
+  <style id="daleel-motion-v23">
+    .card, section, .pbox, .brand-chip { transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease; }
+    .pbox:hover, .brand-chip:hover { transform: translateY(-3px); box-shadow: 0 10px 20px -12px rgba(194,65,12,0.28); border-color: #ea580c; }
+    .btn:hover { transform: translateY(-2px); }
+    .dl-reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22,1,0.36,1); }
+    .dl-reveal.dl-show { opacity: 1; transform: translateY(0); }
+    @keyframes dlWaPulse { 0%{box-shadow:0 0 0 0 rgba(21,128,61,.5),0 10px 22px -6px rgba(21,128,61,.5);} 70%{box-shadow:0 0 0 12px rgba(21,128,61,0),0 10px 22px -6px rgba(21,128,61,.5);} 100%{box-shadow:0 0 0 0 rgba(21,128,61,0),0 10px 22px -6px rgba(21,128,61,.5);} }
+    .dl-float-wa { position:fixed; bottom:18px; left:18px; z-index:99; background:#15803d; color:#fff !important; padding:11px 16px; border-radius:999px; font-weight:900; font-size:13px; text-decoration:none; display:inline-flex; align-items:center; gap:6px; animation:dlWaPulse 2.4s infinite; }
+    @media (prefers-reduced-motion:reduce) { .dl-reveal{opacity:1!important;transform:none!important;} .dl-float-wa{animation:none!important;} }
+  </style>
 </head>
 <body>
   <header>
@@ -202,12 +213,35 @@
         <a class="ilink" href="/washing-machine-repair-abha">صيانة غسالات أبها</a>
         <a class="ilink" href="/fridge-repair-abha">صيانة ثلاجات أبها</a>
         <a class="ilink active" href="/khamis-mushait">خدمات خميس مشيط</a>
+        <a class="ilink" href="/ac-error-codes">رموز الأعطال وحلولها</a>
       </div>
     </section>
   </main>
 
   <footer>
-    مؤسسة دليل الصيانة • السجل التجاري: 7028576382 • خدمة منزلية متنقلة: أبها وخميس مشيط • 4.7★ (51 تقييم على قوقل ماب) • v22
+    مؤسسة دليل الصيانة • السجل التجاري: 7028576382 • خدمة منزلية متنقلة: أبها وخميس مشيط • 4.7★ (51 تقييم على قوقل ماب) • v23
   </footer>
+
+  <script id="daleel-motion-js-v23">
+    (function(){
+      if (!document.querySelector('.float-wa') && !document.querySelector('.dl-float-wa')) {
+        var a = document.createElement('a');
+        a.className = 'dl-float-wa';
+        a.href = 'https://wa.me/966559023342';
+        a.setAttribute('aria-label', 'واتساب دليل الصيانة');
+        a.innerHTML = '💬 احجز واتساب';
+        document.body.appendChild(a);
+      }
+      var targets = document.querySelectorAll('.card');
+      if ('IntersectionObserver' in window && targets.length) {
+        var obs = new IntersectionObserver(function(es){
+          es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('dl-show'); obs.unobserve(e.target); }});
+        }, {threshold:0.08});
+        targets.forEach(function(el, i){
+          if (i > 0) { el.classList.add('dl-reveal'); obs.observe(el); }
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
