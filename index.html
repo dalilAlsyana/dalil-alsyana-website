@@ -923,15 +923,38 @@
 </style>
 
 
-  <style id="daleel-motion-v23">
-    .card, section, .pbox, .brand-chip { transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease; }
-    .pbox:hover, .brand-chip:hover { transform: translateY(-3px); box-shadow: 0 10px 20px -12px rgba(194,65,12,0.28); border-color: #ea580c; }
+    <style id="daleel-motion-v24">
+    .dl-codes-strip a:hover { transform: translateY(-3px); box-shadow: 0 18px 34px -16px rgba(194,65,12,.45); }
     .btn:hover { transform: translateY(-2px); }
-    .dl-reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22,1,0.36,1); }
+    .dl-reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22,1,0.36,1); }
     .dl-reveal.dl-show { opacity: 1; transform: translateY(0); }
     @keyframes dlWaPulse { 0%{box-shadow:0 0 0 0 rgba(21,128,61,.5),0 10px 22px -6px rgba(21,128,61,.5);} 70%{box-shadow:0 0 0 12px rgba(21,128,61,0),0 10px 22px -6px rgba(21,128,61,.5);} 100%{box-shadow:0 0 0 0 rgba(21,128,61,0),0 10px 22px -6px rgba(21,128,61,.5);} }
-    .dl-float-wa { position:fixed; bottom:18px; left:18px; z-index:99; background:#15803d; color:#fff !important; padding:11px 16px; border-radius:999px; font-weight:900; font-size:13px; text-decoration:none; display:inline-flex; align-items:center; gap:6px; animation:dlWaPulse 2.4s infinite; }
+    .dl-float-wa { position:fixed; bottom:18px; left:18px; z-index:99; background:#25D366; color:#fff !important; padding:12px 18px; border-radius:999px; font-weight:900; font-size:13px; text-decoration:none; display:inline-flex; align-items:center; gap:6px; animation:dlWaPulse 2.4s infinite; }
     @media (prefers-reduced-motion:reduce) { .dl-reveal{opacity:1!important;transform:none!important;} .dl-float-wa{animation:none!important;} }
+  </style>
+
+  <style id="daleel-svc-grid-v25">
+    .dl-svc-wrap { max-width:1100px; margin:24px auto 0; padding:0 16px; }
+    .dl-svc-head { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+    .dl-svc-head h2 { margin:0; font-size:22px; font-weight:900; color:#18181b; }
+    .dl-svc-head p { margin:4px 0 0; font-size:13px; color:#52525b; }
+    .dl-svc-tabs { display:flex; gap:8px; flex-wrap:wrap; }
+    .dl-svc-tab { background:#fff; border:1px solid #e4e4e7; color:#18181b; padding:7px 14px; border-radius:999px; font-weight:800; font-size:12.5px; cursor:pointer; font-family:inherit; transition:.2s; }
+    .dl-svc-tab.active, .dl-svc-tab:hover { background:#ea580c; border-color:#ea580c; color:#fff; }
+    .dl-svc-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; }
+    .dl-svc-card { background:#fff; border:1px solid #e4e4e7; border-radius:18px; padding:16px; display:flex; flex-direction:column; gap:8px; transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease; }
+    .dl-svc-card:hover { transform:translateY(-4px); border-color:#ea580c; box-shadow:0 14px 26px -16px rgba(194,65,12,.35); }
+    .dl-svc-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .dl-svc-ico { width:38px; height:38px; border-radius:11px; background:#fff7ed; color:#ea580c; display:inline-flex; align-items:center; justify-content:center; font-size:19px; }
+    .dl-svc-tag { font-size:11px; font-weight:800; color:#15803d; background:#f0fdf4; border:1px solid #bbf7d0; padding:2px 8px; border-radius:999px; }
+    .dl-svc-title { font-weight:900; font-size:15.5px; color:#18181b; }
+    .dl-svc-price { font-weight:900; font-size:17px; color:#c2410c; }
+    .dl-svc-desc { font-size:12.5px; color:#52525b; flex:1; }
+    .dl-svc-actions { display:flex; gap:8px; margin-top:4px; }
+    .dl-svc-more { flex:1; text-align:center; padding:8px 10px; border-radius:10px; background:#f4f4f5; color:#18181b; text-decoration:none; font-size:12px; font-weight:800; transition:.2s; }
+    .dl-svc-more:hover { background:#e4e4e7; }
+    .dl-svc-wa { display:inline-flex; align-items:center; justify-content:center; gap:5px; padding:8px 12px; border-radius:10px; background:#25D366; color:#fff; text-decoration:none; font-size:12px; font-weight:900; transition:.2s; }
+    .dl-svc-wa:hover { background:#1da851; }
   </style>
 </head>
 <body>
@@ -952,6 +975,7 @@
         <a href="#reviews">التقييمات</a>
         <a href="#areas">التغطية</a>
         <a href="#faq">الأسئلة</a>
+        <a href="/ac-error-codes" style="color:#ea580c;font-weight:900;">رموز الأعطال</a>
       </nav>
       <a class="nav-phone" href="tel:+966559023342">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
@@ -1050,6 +1074,19 @@
       </div>
     </div>
   </section>
+  <div class="dl-codes-strip" style="max-width:1100px;margin:18px auto 0;padding:0 16px;">
+    <a href="/ac-error-codes" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:linear-gradient(135deg,#18181b,#27272a 70%,#431407);color:#fff;padding:16px 20px;border-radius:18px;text-decoration:none;border:1px solid rgba(234,88,12,.45);box-shadow:0 12px 28px -16px rgba(24,24,27,.45);transition:transform .25s ease,box-shadow .25s ease;">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span style="display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:12px;background:rgba(234,88,12,.22);color:#fdba74;font-size:20px;flex-shrink:0;">🛠️</span>
+        <div>
+          <div style="font-weight:900;font-size:15px;">طلع لك رمز عطل بالمكيف أو الغسالة؟</div>
+          <div style="font-size:12.5px;color:#d4d4d8;">ابحث عن الرمز (E1, E6, EC, F0, OE, UE...) واعرف معناه والحل الآمن قبل طلب الفني</div>
+        </div>
+      </div>
+      <span style="background:#ea580c;color:#fff;padding:8px 14px;border-radius:999px;font-weight:900;font-size:12.5px;white-space:nowrap;">افتح الدليل ←</span>
+    </a>
+  </div>
+
 
   <section id="services" class="block">
     <div class="container">
@@ -1458,11 +1495,10 @@
       </div>
       <div class="foot-bottom">
         <span>© 2026 مؤسسة دليل الصيانة. جميع الحقوق محفوظة.</span>
-        <span>dalil-alsyana.online · <span dir="ltr">v23</span></span>
+        <span>dalil-alsyana.online · <span dir="ltr">v25</span></span>
       </div>
     </div>
-  <div style="max-width:960px;margin:16px auto;padding:0 16px;"><a href="/ac-error-codes" style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:#18181b;color:#fff;padding:14px 18px;border-radius:16px;text-decoration:none;font-weight:900;border-right:4px solid #ea580c;"><span>🛠️ دليل رموز أعطال المكيفات والغسالات وحلولها (E1, E6, EC, OE...)</span><span style="color:#fdba74;">← تصفح</span></a></div>
-</footer>
+  </footer>
 
   <a class="wa-float" href="https://wa.me/966559023342?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%AD%D8%AC%D8%B2%20%D9%85%D9%88%D8%B9%D8%AF%20%D8%B5%D9%8A%D8%A7%D9%86%D8%A9" target="_blank" rel="noopener" aria-label="تواصل واتساب">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .14 5.35.14 11.92c0 2.1.55 4.15 1.6 5.96L0 24l6.29-1.65a11.9 11.9 0 0 0 5.77 1.47h.01c6.57 0 11.92-5.35 11.92-11.92 0-3.18-1.24-6.17-3.47-8.42zM12.07 21.8h-.01a9.88 9.88 0 0 1-5.04-1.38l-.36-.21-3.73.98 1-3.64-.24-.37a9.88 9.88 0 0 1-1.52-5.26c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.87-9.9 9.87zm5.43-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.41c.25-.69.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z"/></svg>
@@ -1677,26 +1713,94 @@
     });
   </script>
 
-  <script id="daleel-motion-js-v23">
+    <script id="daleel-motion-js-v24">
     (function(){
       if (!document.querySelector('.float-wa') && !document.querySelector('.dl-float-wa')) {
         var a = document.createElement('a');
         a.className = 'dl-float-wa';
         a.href = 'https://wa.me/966559023342';
         a.setAttribute('aria-label', 'واتساب دليل الصيانة');
-        a.innerHTML = '💬 احجز واتساب';
+        a.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.47 0 .1 5.37.1 11.96c0 2.11.55 4.17 1.6 5.99L0 24l6.23-1.63a11.9 11.9 0 0 0 5.83 1.49h.01c6.58 0 11.95-5.37 11.95-11.96 0-3.2-1.24-6.2-3.5-8.42zM12.07 21.84h-.01a9.86 9.86 0 0 1-5.03-1.38l-.36-.21-3.7.97.99-3.61-.24-.37a9.84 9.84 0 0 1-1.51-5.28c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 6.99c0 5.45-4.44 9.87-9.91 9.87zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.08.15.2 2.1 3.21 5.08 4.5.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg><span>واتساب</span>';
         document.body.appendChild(a);
       }
-      var targets = document.querySelectorAll('.card');
-      if ('IntersectionObserver' in window && targets.length) {
+      var targets = document.querySelectorAll('section');
+      if ('IntersectionObserver' in window && targets.length > 1) {
         var obs = new IntersectionObserver(function(es){
           es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('dl-show'); obs.unobserve(e.target); }});
-        }, {threshold:0.08});
+        }, {threshold:0.06});
         targets.forEach(function(el, i){
           if (i > 0) { el.classList.add('dl-reveal'); obs.observe(el); }
         });
       }
     })();
+  </script>
+
+  <section class="dl-svc-wrap" id="dl-services-dynamic">
+    <div class="dl-svc-head">
+      <div>
+        <h2>خدماتنا في أبها وخميس مشيط</h2>
+        <p>اختر الخدمة وشوف السعر المبدئي واحجز مباشرة عبر الواتساب</p>
+      </div>
+      <div class="dl-svc-tabs">
+        <button class="dl-svc-tab active" onclick="dlFilterSvc('all',this)">الكل</button>
+        <button class="dl-svc-tab" onclick="dlFilterSvc('ac',this)">المكيفات</button>
+        <button class="dl-svc-tab" onclick="dlFilterSvc('app',this)">غسالات وثلاجات</button>
+      </div>
+    </div>
+    <div class="dl-svc-grid" id="dlSvcGrid">
+      <div class="dl-svc-card" data-cat="ac">
+        <div class="dl-svc-top"><span class="dl-svc-ico">🛠️</span><span class="dl-svc-tag">ضمان شهر</span></div>
+        <div class="dl-svc-title">صيانة مكيفات سبليت وشباك</div>
+        <div class="dl-svc-price">كشف مجاني داخل أبها*</div>
+        <div class="dl-svc-desc">تشخيص وإصلاح ضعف التبريد، تسريب المياه، وأعطال الكهرباء لجميع الماركات.</div>
+        <div class="dl-svc-actions"><a class="dl-svc-more" href="/ac-maintenance-abha">التفاصيل</a><a class="dl-svc-wa" href="https://wa.me/966559023342?text=%D8%A3%D8%A8%D9%8A%20%D8%B5%D9%8A%D8%A7%D9%86%D8%A9%20%D9%85%D9%83%D9%8A%D9%81">واتساب</a></div>
+      </div>
+      <div class="dl-svc-card" data-cat="ac">
+        <div class="dl-svc-top"><span class="dl-svc-ico">💧</span><span class="dl-svc-tag">الأكثر طلباً</span></div>
+        <div class="dl-svc-title">غسيل مكيفات سبليت</div>
+        <div class="dl-svc-price">من 80 ر.س</div>
+        <div class="dl-svc-desc">تنظيف شامل بدون فك باستخدام كيس الغسيل المخصص مع الحفاظ التام على نظافة المكان.</div>
+        <div class="dl-svc-actions"><a class="dl-svc-more" href="/ac-cleaning-abha">التفاصيل</a><a class="dl-svc-wa" href="https://wa.me/966559023342?text=%D8%A3%D8%A8%D9%8A%20%D8%BA%D8%B3%D9%8A%D9%84%20%D9%85%D9%83%D9%8A%D9%81%20%D8%B3%D8%A8%D9%84%D9%8A%D8%AA">واتساب</a></div>
+      </div>
+      <div class="dl-svc-card" data-cat="ac">
+        <div class="dl-svc-top"><span class="dl-svc-ico">🔧</span><span class="dl-svc-tag">فواتير رسمية</span></div>
+        <div class="dl-svc-title">فك وتركيب مكيفات</div>
+        <div class="dl-svc-price">من 250 ر.س</div>
+        <div class="dl-svc-desc">تركيب مكيفات جديدة أو فك ونقل وتركيب (من 300–350 ر.س) مع التجربة والضمان.</div>
+        <div class="dl-svc-actions"><a class="dl-svc-more" href="/ac-installation-abha">التفاصيل</a><a class="dl-svc-wa" href="https://wa.me/966559023342?text=%D8%A3%D8%A8%D9%8A%20%D8%AA%D8%B1%D9%83%D9%8A%D8%A8%20%D9%85%D9%83%D9%8A%D9%81">واتساب</a></div>
+      </div>
+      <div class="dl-svc-card" data-cat="ac">
+        <div class="dl-svc-top"><span class="dl-svc-ico">❄️</span><span class="dl-svc-tag">فحص تسريب</span></div>
+        <div class="dl-svc-title">تعبئة فريون مكيف</div>
+        <div class="dl-svc-price">من 200 ر.س</div>
+        <div class="dl-svc-desc">فحص ضغط وتحديد مكان التهريب أولاً ثم تعبئة فريون أصلي لضمان تبريد مستمر.</div>
+        <div class="dl-svc-actions"><a class="dl-svc-more" href="/ac-freon-abha">التفاصيل</a><a class="dl-svc-wa" href="https://wa.me/966559023342?text=%D8%A3%D8%A8%D9%8A%20%D8%AA%D8%B9%D8%A8%D8%A6%D8%A9%20%D9%81%D8%B1%D9%8A%D9%88%D9%86">واتساب</a></div>
+      </div>
+      <div class="dl-svc-card" data-cat="app">
+        <div class="dl-svc-top"><span class="dl-svc-ico">🧺</span><span class="dl-svc-tag">طول السنة</span></div>
+        <div class="dl-svc-title">صيانة غسالات اتوماتيك</div>
+        <div class="dl-svc-price">كشف مجاني داخل أبها*</div>
+        <div class="dl-svc-desc">إصلاح عدم تصريف الماء، ضعف العصر، الرجة، وكروت التشغيل لجميع الماركات.</div>
+        <div class="dl-svc-actions"><a class="dl-svc-more" href="/washing-machine-repair-abha">التفاصيل</a><a class="dl-svc-wa" href="https://wa.me/966559023342?text=%D8%A3%D8%A8%D9%8A%20%D8%B5%D9%8A%D8%A7%D9%86%D8%A9%20%D8%BA%D8%B3%D8%A7%D9%84%D8%A9%20%D8%A7%D8%AA%D9%88%D9%85%D8%A7%D8%AA%D9%8A%D9%83">واتساب</a></div>
+      </div>
+      <div class="dl-svc-card" data-cat="app">
+        <div class="dl-svc-top"><span class="dl-svc-ico">🧊</span><span class="dl-svc-tag">خدمة منزلية</span></div>
+        <div class="dl-svc-title">صيانة ثلاجات منزلية</div>
+        <div class="dl-svc-price">كشف مجاني داخل أبها*</div>
+        <div class="dl-svc-desc">إصلاح ضعف التبريد، تجمّد المجرى، الأعطال الكهربائية والمراوح بدون نقل الثلاجة.</div>
+        <div class="dl-svc-actions"><a class="dl-svc-more" href="/fridge-repair-abha">التفاصيل</a><a class="dl-svc-wa" href="https://wa.me/966559023342?text=%D8%A3%D8%A8%D9%8A%20%D8%B5%D9%8A%D8%A7%D9%86%D8%A9%20%D8%AB%D9%84%D8%A7%D8%AC%D8%A9">واتساب</a></div>
+      </div>
+    </div>
+    <p style="font-size:11.5px;color:#71717a;margin:10px 4px 0;">*الكشف مجاني داخل أبها عند الإصلاح، و50 ر.س في حال الفحص فقط (خميس مشيط 50 ر.س).</p>
+  </section>
+  <script id="daleel-svc-filter-v25">
+    function dlFilterSvc(cat, btn){
+      document.querySelectorAll('.dl-svc-tab').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      document.querySelectorAll('#dlSvcGrid .dl-svc-card').forEach(function(c){
+        c.style.display = (cat === 'all' || c.dataset.cat === cat) ? 'flex' : 'none';
+      });
+    }
   </script>
 </body>
 </html>
