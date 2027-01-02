@@ -2242,6 +2242,110 @@
     text-decoration: none;
   }
 </style>
+
+<style id="daleel-v38-styles">
+  .v38-wcard {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    flex-wrap: wrap;
+    padding: 14px 16px !important;
+  }
+  .v38-wcard-main {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+    z-index: 1;
+  }
+  .v38-wopen-btn {
+    position: relative;
+    z-index: 1;
+    border: 0;
+    border-radius: 12px;
+    padding: 9px 14px;
+    background: #ffffff;
+    color: #18181b;
+    font-weight: 800;
+    font-size: 12.5px;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .v38-wopen-btn:hover { background: #fff7ed; color: #c2410c; }
+
+  .v38-wmodal {
+    position: fixed;
+    inset: 0;
+    z-index: 9500;
+    background: rgba(9, 9, 11, 0.58);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 12px;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+  .v38-wmodal.open { display: flex; }
+  .v38-wmodal-sheet {
+    width: 100%;
+    max-width: 480px;
+    background: #ffffff;
+    border-radius: 22px;
+    padding: 18px 16px 20px;
+    position: relative;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25);
+    max-height: 86vh;
+    overflow-y: auto;
+  }
+  .v38-wmodal-close {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid #e4e4e7;
+    background: #fafaf9;
+    color: #18181b;
+    font-size: 19px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .v38-wmodal-title {
+    margin: 0 0 4px 38px;
+    font-size: 16px;
+    font-weight: 800;
+    color: #18181b;
+  }
+  .v38-wmodal-sub {
+    margin: 0 0 12px;
+    font-size: 12.2px;
+    color: #52525b;
+    line-height: 1.5;
+  }
+  @media (min-width: 761px) {
+    .v38-wmodal { align-items: center; }
+  }
+  @media (max-width: 760px) {
+    /* Give the Hero 2x2 Hub clean breathing room ABOVE the glass bottom bar */
+    .hero { padding-top: 10px !important; padding-bottom: 12px !important; }
+    .hero h1 { font-size: 1.38rem !important; margin-bottom: 5px !important; }
+    .hero p.lead { font-size: 0.85rem !important; margin-bottom: 8px !important; }
+    .trust-rating { padding: 5px 10px !important; margin-bottom: 8px !important; }
+    .hero .actions { margin-bottom: 10px !important; gap: 8px !important; }
+    .hero .actions .btn { padding: 9px 10px !important; font-size: 0.84rem !important; }
+    .v33-hub { padding: 10px !important; }
+    .v33-hub-head { margin-bottom: 8px !important; }
+    .v33-tile { padding: 10px 9px !important; min-height: 92px !important; gap: 3px !important; }
+    .v33-hub-foot { display: none !important; }
+    /* Slimmer glass bottom bar so it never crowds content */
+    .v35-bottom-bar { padding: 4px 5px !important; bottom: calc(6px + env(safe-area-inset-bottom, 0px)) !important; border-radius: 16px !important; }
+    .v35-b-tab { padding: 5px 2px !important; font-size: 10px !important; }
+    .v38-wopen-btn { width: 100%; text-align: center; }
+  }
+</style>
 </head>
 <body class="v30-at-top">
 
@@ -2335,7 +2439,7 @@
           </a>
         </div>
         <div class="v33-hub-foot">
-          <a href="#warranty-check">ضمان الصيانة</a>
+          <a href="#v38WarrantyModal" onclick="v38OpenWarranty();return false;">ضمان الصيانة</a>
           <span>·</span>
           <a href="#reviews">التقييمات (4.7★)</a>
           <span>·</span>
@@ -2590,31 +2694,18 @@
   </section>
 
   
-  <section class="v35-warranty-wrap" aria-label="الضمان والثقة">
-    <div class="v35-warranty-card">
-      <div class="v35-w-shield" aria-hidden="true">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+  <section id="warranty-check" class="v35-warranty-wrap v38-warranty-slim" aria-label="ضمان شغل الصيانة">
+    <div class="v35-warranty-card v38-wcard">
+      <div class="v38-wcard-main">
+        <div class="v35-w-shield" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </div>
+        <div>
+          <h3>ضمان شغل الصيانة (30 يوم)</h3>
+          <p>فاتورة رسمية · خاص بصيانة دليل الصيانة فقط</p>
+        </div>
       </div>
-      <div>
-        <h3>ضمان شغل الصيانة (30 يوم) وفاتورة رسمية</h3>
-        <p>مؤسسة دليل الصيانة · سجل تجاري <span dir="ltr">7028576382</span> · أبها وخميس مشيط</p>
-      </div>
-    </div>
-    <div class="v35-w-stats">
-      <div class="v35-w-stat"><span class="v35-w-num" dir="ltr">4.7★</span><span class="v35-w-lbl">تقييم قوقل ماب</span></div>
-      <div class="v35-w-stat"><span class="v35-w-num" dir="ltr">+51</span><span class="v35-w-lbl">تقييم حقيقي</span></div>
-      <div class="v35-w-stat"><span class="v35-w-num">30 يوم</span><span class="v35-w-lbl">ضمان الصيانة</span></div>
-    </div>
-    <div id="warranty-check" class="v36-wcheck">
-      <div class="v36-wcheck-head">
-        <strong>تحقق من ضمان شغل الصيانة (دليل الصيانة)</strong>
-        <span>خاص بفواتير الصيانة المنفذة لدينا فقط (30 يوم) — لا يشمل ضمان الوكيل أو الشركة المصنعة.</span>
-      </div>
-      <form id="v36WarrantyForm" class="v36-wcheck-form" novalidate>
-        <input id="v36WarrantyPhone" type="tel" inputmode="tel" dir="ltr" maxlength="14" placeholder="05xxxxxxxx" aria-label="رقم الجوال للتحقق من الضمان" required />
-        <button id="v36WarrantyBtn" type="submit">تحقق الآن</button>
-      </form>
-      <div id="v36WarrantyResult" class="v36-wcheck-res" aria-live="polite"></div>
+      <button type="button" class="v38-wopen-btn" onclick="v38OpenWarranty()">تحقق من ضمانك</button>
     </div>
   </section>
 
@@ -2832,7 +2923,7 @@
       </div>
       <div class="foot-bottom">
         <span>© 2026 مؤسسة دليل الصيانة. جميع الحقوق محفوظة.</span>
-        <span>dalil-alsyana.online · <span dir="ltr">v37</span></span>
+        <span>dalil-alsyana.online · <span dir="ltr">v38</span></span>
       </div>
     </div>
   </footer>
@@ -3440,8 +3531,32 @@
 })();
 </script>
 
+
+<div id="v38WarrantyModal" class="v38-wmodal" role="dialog" aria-modal="true" aria-label="التحقق من ضمان شغل الصيانة" onclick="if(event.target===this)v38CloseWarranty()">
+  <div class="v38-wmodal-sheet">
+    <button type="button" class="v38-wmodal-close" onclick="v38CloseWarranty()" aria-label="إغلاق">×</button>
+    <h3 class="v38-wmodal-title">ضمان شغل الصيانة (دليل الصيانة)</h3>
+    <p class="v38-wmodal-sub">أدخل رقم جوالك فقط لعرض حالة ضمان آخر 3 فواتير لدينا — لا يشمل ضمان الوكيل أو الشركة المصنعة.</p>
+    <form id="v36WarrantyForm" class="v36-wcheck-form" novalidate>
+      <input id="v36WarrantyPhone" type="tel" inputmode="tel" dir="ltr" maxlength="14" placeholder="05xxxxxxxx" aria-label="رقم الجوال للتحقق من الضمان" required />
+      <button id="v36WarrantyBtn" type="submit">تحقق الآن</button>
+    </form>
+    <div id="v36WarrantyResult" class="v36-wcheck-res" aria-live="polite"></div>
+  </div>
+</div>
 <script id="daleel-v36-warranty">
 (function () {
+  window.v38OpenWarranty = function () {
+    var m = document.getElementById('v38WarrantyModal');
+    if (m) m.classList.add('open');
+    var inp = document.getElementById('v36WarrantyPhone');
+    if (inp) setTimeout(function () { try { inp.focus(); } catch (_) {} }, 120);
+  };
+  window.v38CloseWarranty = function () {
+    var m = document.getElementById('v38WarrantyModal');
+    if (m) m.classList.remove('open');
+  };
+
   var form = document.getElementById('v36WarrantyForm');
   var input = document.getElementById('v36WarrantyPhone');
   var btn = document.getElementById('v36WarrantyBtn');
@@ -3454,6 +3569,16 @@
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
+  }
+
+  function extractErrText(data) {
+    if (!data) return 'تعذر التحقق حالياً، حاول مرة ثانية أو راسلنا واتساب.';
+    if (typeof data.error === 'string' && data.error.trim()) return data.error;
+    if (data.error && typeof data.error === 'object' && typeof data.error.message === 'string') {
+      return 'تعذر التحقق مؤقتاً، حاول بعد لحظات أو راسلنا واتساب.';
+    }
+    if (typeof data.message === 'string' && data.message.trim()) return data.message;
+    return 'تعذر التحقق حالياً، حاول مرة ثانية أو راسلنا واتساب.';
   }
 
   function normPhone(v) {
@@ -3481,25 +3606,31 @@
       headers: { 'Accept': 'application/json' },
       cache: 'no-store'
     })
-      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (r) {
+        return r.text().then(function (txt) {
+          var d = null;
+          try { d = JSON.parse(txt); } catch (_) { d = null; }
+          return { ok: r.ok, d: d };
+        });
+      })
       .then(function (wrap) {
         btn.disabled = false;
         btn.textContent = 'تحقق الآن';
         var data = wrap.d;
         if (!wrap.ok || !data || !data.ok) {
-          resBox.innerHTML = '<div class="v36-wmsg err">' + esc((data && data.error) || 'تعذر التحقق حالياً، حاول مرة ثانية.') + '</div>';
+          resBox.innerHTML = '<div class="v36-wmsg err">' + esc(extractErrText(data)) + '</div>';
           return;
         }
         if (!data.found || !Array.isArray(data.results) || data.results.length === 0) {
           resBox.innerHTML = '<div class="v36-wmsg">ما لقينا فواتير صيانة مسجلة بهذا الرقم لدينا. (الاستعلام خاص بصيانة دليل الصيانة فقط ولا يشمل ضمان الوكيل).</div>';
           return;
         }
-        var html = data.results.map(function (it) {
+        var cards = data.results.map(function (it) {
           var cls = it.active ? 'is-active' : 'is-expired';
           var badge = it.active
             ? (it.remainingDays === 0 ? 'ضمان الصيانة ساري · ينتهي اليوم' : 'ضمان الصيانة ساري · متبقي ' + it.remainingDays + ' يوم')
             : 'انتهى ضمان الصيانة';
-          var rebook = it.active ? '' : '<button type="button" class="v36-wrebook" onclick="if(window.v28OpenBooking)v28OpenBooking();">احجز صيانة جديدة</button>';
+          var rebook = it.active ? '' : '<button type="button" class="v36-wrebook" onclick="v38CloseWarranty();if(window.v28OpenBooking)v28OpenBooking();">احجز صيانة جديدة</button>';
           return (
             '<div class="v36-witem ' + cls + '">' +
               '<div class="v36-wtop">' +
@@ -3515,13 +3646,17 @@
             '</div>'
           );
         }).join('');
-        resBox.innerHTML = html + '<div class="v36-wmsg" style="font-size:11.3px;font-weight:600;background:#fafaf9;border:1px solid #e4e4e7;">ملاحظة: يغطي هذا الضمان نفس العمل المنفذ في الفاتورة فقط، ولا يشمل ضمان الوكيل أو الشركة المصنعة.</div>';
+        resBox.innerHTML = cards + '<div class="v36-wmsg" style="font-size:11.3px;font-weight:600;background:#fafaf9;border:1px solid #e4e4e7;">ملاحظة: يغطي هذا الضمان نفس العمل المنفذ في الفاتورة فقط، ولا يشمل ضمان الوكيل أو الشركة المصنعة.</div>';
       })
       .catch(function () {
         btn.disabled = false;
         btn.textContent = 'تحقق الآن';
         resBox.innerHTML = '<div class="v36-wmsg err">صار تعذر مؤقت بالاتصال، حاول بعد شوي أو راسلنا واتساب.</div>';
       });
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') window.v38CloseWarranty();
   });
 })();
 </script>
